@@ -1,7 +1,13 @@
 import type { Plugin } from 'vite'
 
+// Extended Plugin interface to include Rollup's resolveImportMeta hook
+// This hook exists in Rollup (Vite 5-7) but may not be typed in Rolldown (Vite 8+)
+interface PluginWithResolveImportMeta extends Plugin {
+  resolveImportMeta?: (property: string | null, options: { format: string }) => string | null
+}
+
 export default function importMetaPlugin(): Plugin {
-  return {
+  const plugin: PluginWithResolveImportMeta = {
     name: 'vite:import-meta',
     apply: 'build',
     enforce: 'pre',
@@ -18,4 +24,5 @@ export default function importMetaPlugin(): Plugin {
       return null
     }
   }
+  return plugin as Plugin
 }

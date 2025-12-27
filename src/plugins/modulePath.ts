@@ -1,10 +1,18 @@
 import path from 'node:path'
 import { type Plugin, type InlineConfig, build as viteBuild, mergeConfig } from 'vite'
-import type { SourceMapInput, RollupOutput, OutputOptions } from 'rollup'
 import MagicString from 'magic-string'
 import buildReporterPlugin from './buildReporter'
 import { cleanUrl, toRelativePath } from '../utils'
 import { supportImportMetaPaths } from '../electron'
+
+// Local types compatible with both Rollup (Vite 5-7) and Rolldown (Vite 8+)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SourceMapInput = any
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type OutputOptions = any
+interface RollupOutput {
+  output: Array<{ type: 'chunk' | 'asset'; fileName: string; code?: string; source?: string | Uint8Array }>
+}
 
 const modulePathRE = /__VITE_MODULE_PATH__([\w$]+)__/g
 
@@ -29,7 +37,7 @@ export default function modulePathPlugin(config: InlineConfig): Plugin {
         const hash = this.emitFile({
           type: 'asset',
           fileName: outputChunk.fileName,
-          source: outputChunk.code
+          source: outputChunk.code || ''
         })
         for (const chunk of outputChunks) {
           if (assetCache.has(chunk.fileName)) {
@@ -38,7 +46,7 @@ export default function modulePathPlugin(config: InlineConfig): Plugin {
           this.emitFile({
             type: 'asset',
             fileName: chunk.fileName,
-            source: chunk.type === 'chunk' ? chunk.code : chunk.source
+            source: (chunk.type === 'chunk' ? chunk.code : chunk.source) || ''
           })
           assetCache.add(chunk.fileName)
         }

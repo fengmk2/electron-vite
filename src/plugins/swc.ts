@@ -79,12 +79,13 @@ export type SwcOptions = {
 export function swcPlugin(options: SwcOptions = {}): Plugin {
   const filter = createFilter(options.include || /\.(m?ts|[jt]sx)$/, options.exclude || /\.js$/)
   let sourcemap: boolean | 'inline' = false
-  let minify: boolean | 'esbuild' | 'terser' = false
+  let minify: boolean | 'esbuild' | 'terser' | 'oxc' = false
   return {
     name: 'vite:swc',
     config(): UserConfig {
       return {
-        esbuild: false
+        esbuild: false,
+        oxc: false // Vite 8+
       }
     },
     async configResolved(resolvedConfig): Promise<void> {

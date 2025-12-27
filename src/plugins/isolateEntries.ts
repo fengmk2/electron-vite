@@ -1,9 +1,16 @@
 /* eslint-disable @typescript-eslint/no-explicit-any, @typescript-eslint/no-unsafe-function-type */
 import path from 'node:path'
 import { type InlineConfig, type Plugin, type Logger, type LogLevel, build as viteBuild, mergeConfig } from 'vite'
-import type { InputOptions, RollupOutput } from 'rollup'
 import colors from 'picocolors'
 import buildReporterPlugin from './buildReporter'
+
+// Local types compatible with both Rollup (Vite 5-7) and Rolldown (Vite 8+)
+interface RollupOutput {
+  output: Array<{ type: 'chunk' | 'asset'; fileName: string; code?: string; source?: string | Uint8Array }>
+}
+interface InputOptions {
+  input?: string | string[] | { [key: string]: string }
+}
 
 const VIRTUAL_ENTRY_ID = '\0virtual:isolate-entries'
 
@@ -72,7 +79,7 @@ export default function isolateEntriesPlugin(userConfig: InlineConfig): Plugin {
             this.emitFile({
               type: 'asset',
               fileName: chunk.fileName,
-              source: chunk.type === 'chunk' ? chunk.code : chunk.source
+              source: (chunk.type === 'chunk' ? chunk.code : chunk.source) || ''
             })
             assetCache.add(chunk.fileName)
           }
