@@ -3,9 +3,16 @@ import fs from 'node:fs'
 import { builtinModules } from 'node:module'
 import colors from 'picocolors'
 import { type Plugin, type LibraryOptions, mergeConfig, normalizePath } from 'vite'
-import type { OutputOptions } from 'rollup'
 import { getElectronNodeTarget, getElectronChromeTarget, supportESM } from '../electron'
 import { loadPackageData } from '../utils'
+
+// Local type compatible with both Rollup (Vite 5-7) and Rolldown (Vite 8+)
+interface OutputOptions {
+  format?: string
+  entryFileNames?: string
+  chunkFileNames?: string
+  assetFileNames?: string
+}
 
 export interface ElectronPluginOptions {
   root?: string
@@ -153,7 +160,10 @@ export function electronMainConfigValidatorPlugin(): Plugin {
         )
       }
 
-      const resolvedOutputs = resolveBuildOutputs(rollupOptions.output, libOptions)
+      const resolvedOutputs = resolveBuildOutputs(
+        rollupOptions.output as OutputOptions | OutputOptions[] | undefined,
+        libOptions
+      )
 
       if (resolvedOutputs) {
         const outputs = Array.isArray(resolvedOutputs) ? resolvedOutputs : [resolvedOutputs]
@@ -237,7 +247,10 @@ export function electronPreloadConfigPresetPlugin(options?: ElectronPluginOption
       const buildConfig = mergeConfig(defaultConfig.build, build)
       config.build = buildConfig
 
-      const resolvedOutputs = resolveBuildOutputs(config.build.rollupOptions!.output, config.build.lib || false)
+      const resolvedOutputs = resolveBuildOutputs(
+        config.build.rollupOptions!.output as OutputOptions | OutputOptions[] | undefined,
+        config.build.lib || false
+      )
 
       if (resolvedOutputs) {
         const outputs = Array.isArray(resolvedOutputs) ? resolvedOutputs : [resolvedOutputs]
@@ -302,7 +315,10 @@ export function electronPreloadConfigValidatorPlugin(): Plugin {
         )
       }
 
-      const resolvedOutputs = resolveBuildOutputs(rollupOptions.output, libOptions)
+      const resolvedOutputs = resolveBuildOutputs(
+        rollupOptions.output as OutputOptions | OutputOptions[] | undefined,
+        libOptions
+      )
 
       if (resolvedOutputs) {
         const outputs = Array.isArray(resolvedOutputs) ? resolvedOutputs : [resolvedOutputs]

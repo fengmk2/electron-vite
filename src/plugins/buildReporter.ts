@@ -16,7 +16,7 @@ export default function buildReporterPlugin(): Plugin<BuildReporterApi> {
           return false
         }
         const info = this.getModuleInfo(id)
-        return info && !info.isExternal
+        return info != null
       })
       moduleIds.push(...sourceFiles)
     },

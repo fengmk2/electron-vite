@@ -5,9 +5,24 @@ import colors from 'picocolors'
 import { type Plugin, type Logger, type LibraryOptions, normalizePath } from 'vite'
 import * as babel from '@babel/core'
 import MagicString from 'magic-string'
-import type { SourceMapInput, OutputChunk, OutputOptions } from 'rollup'
 import { getElectronPath } from '../electron'
 import { toRelativePath } from '../utils'
+
+// Local types compatible with both Rollup (Vite 5-7) and Rolldown (Vite 8+)
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+type SourceMapInput = any
+interface OutputChunk {
+  type: 'chunk'
+  code: string
+  fileName: string
+  name: string
+  isEntry: boolean
+  imports: string[]
+  dynamicImports: string[]
+}
+interface OutputOptions {
+  format?: string
+}
 
 // Inspired by https://github.com/bytenode/bytenode
 
@@ -304,7 +319,7 @@ export function bytecodePlugin(options: BytecodeOptions = {}): Plugin | null {
                     break
                   }
                   const moduleInfo = this.getModuleInfo(moduleId)
-                  if (moduleInfo && !moduleInfo.isExternal) {
+                  if (moduleInfo) {
                     const { importers, dynamicImporters } = moduleInfo
                     for (const importerId of importers) idsToHandle.add(importerId)
                     for (const importerId of dynamicImporters) idsToHandle.add(importerId)
