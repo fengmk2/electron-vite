@@ -89,7 +89,8 @@
     "tslib": "^2.8.1",
     "typescript": "^5.9.3",
     "typescript-eslint": "^8.46.1",
-    "vite": "^8.0.0-beta.5"
+    "vite": "npm:@voidzero-dev/vite-plus-core@latest",
+    "@voidzero-dev/vite-plus": "latest"
   },
   "dependencies": {
     "@babel/core": "^7.28.4",
@@ -104,6 +105,10 @@
       "@swc/core",
       "esbuild",
       "simple-git-hooks"
-    ]
+    ],
+    "overrides": {
+      "vite": "npm:@voidzero-dev/vite-plus-core@latest",
+      "vitest": "npm:@voidzero-dev/vite-plus-test@latest"
+    }
   }
 }
